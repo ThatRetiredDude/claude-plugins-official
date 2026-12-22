@@ -8,7 +8,7 @@ set -euo pipefail
 
 BODY="$1"
 OUTDIR="${2:-.}"
-BASENAME=$(basename "$BODY" .tex)
+BASENAME=$(basename -- "$BODY" .tex)
 FULL="$OUTDIR/${BASENAME}_full.tex"
 
 cat > "$FULL" <<'PREAMBLE'
@@ -33,7 +33,7 @@ cat > "$FULL" <<'PREAMBLE'
 \begin{document}
 PREAMBLE
 
-cat "$BODY" >> "$FULL"
+cat -- "$BODY" >> "$FULL"
 
 cat >> "$FULL" <<'CLOSE'
 \end{document}
@@ -48,7 +48,7 @@ else
     exit 1
 fi
 
-cd "$OUTDIR"
-$COMPILER -interaction=nonstopmode -halt-on-error "${BASENAME}_full.tex" >/dev/null
-$COMPILER -interaction=nonstopmode -halt-on-error "${BASENAME}_full.tex" >/dev/null
+cd -- "$OUTDIR"
+"$COMPILER" -no-shell-escape -interaction=nonstopmode -halt-on-error -- "./${BASENAME}_full.tex" >/dev/null
+"$COMPILER" -no-shell-escape -interaction=nonstopmode -halt-on-error -- "./${BASENAME}_full.tex" >/dev/null
 echo "$OUTDIR/${BASENAME}_full.pdf"
